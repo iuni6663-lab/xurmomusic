@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>XurmoMusic | Full Operational</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Marcellus&family=Plus+Jakarta+Sans:wght@200;400;700;800&display=swap');
+        :root { --xurmo-dark: #2D1B14; --xurmo-mid: #5C3D2E; --xurmo-accent: #B85C38; --xurmo-gold: #E0C097; --xurmo-cream: #F5E8C7; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--xurmo-dark); color: var(--xurmo-cream); overflow: hidden; height: 100vh; }
+        h1, h2, h3, .brand-font { font-family: 'Marcellus', serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .xurmo-gradient { background: linear-gradient(135deg, var(--xurmo-dark) 0%, #1a0f0a 100%); }
+        .premium-glass { background: rgba(45, 27, 20, 0.7); backdrop-filter: blur(25px); border: 1px solid rgba(224, 192, 151, 0.1); }
+        .search-expand { transition: all 0.4s; width: 45px; overflow: hidden; }
+        .search-expand:focus-within { width: 250px; background: var(--xurmo-mid); }
+        .flag-badge { background: rgba(0,0,0,0.5); padding: 2px 8px; border-radius: 6px; font-size: 10px; color: var(--xurmo-gold); border: 0.5px solid var(--xurmo-gold); }
+        .active-tab { color: var(--xurmo-accent) !important; transform: scale(1.1); }
+        input[type="range"] { accent-color: var(--xurmo-accent); cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div id="app" class="relative w-full h-full flex flex-col xurmo-gradient">
+        
+        <div v-if="ui.menuOpen" @click="ui.menuOpen = false" class="fixed inset-0 bg-black/60 z-[300] backdrop-blur-sm"></div>
+        <aside class="fixed top-0 left-0 bottom-0 w-72 premium-glass z-[301] transition-transform duration-500 p-8 flex flex-col"
+               :style="{ transform: ui.menuOpen ? 'translateX(0)' : 'translateX(-100%)' }">
+            <div class="mb-12 flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#B85C38] rounded-full flex items-center justify-center text-white"><i class="fa-solid fa-seedling"></i></div>
+                <h2 class="text-2xl font-black brand-font uppercase">XURMO</h2>
+            </div>
+            <nav class="space-y-6 flex-1">
+                <div v-for="m in menuItems" @click="ui.tab = m.id; ui.menuOpen = false" 
+                     class="flex items-center gap-4 text-lg font-medium cursor-pointer hover:text-[#B85C38] transition">
+                    <i :class="m.icon" class="w-6 text-[#E0C097]"></i> {{ m.label }}
+                </div>
+            </nav>
+        </aside>
+
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="h-24 px-8 flex justify-between items-center z-50 shrink-0">
+                <div class="flex items-center gap-4">
+                    <button @click="ui.menuOpen = true" class="w-12 h-12 premium-glass rounded-2xl flex items-center justify-center"><i class="fa-solid fa-bars-staggered text-[#E0C097]"></i></button>
+                    <h1 class="text-2xl font-black uppercase brand-font">Xurmo<span class="text-[#B85C38]">Music</span></h1>
+                </div>
+                <div class="search-expand premium-glass h-12 flex items-center px-4 rounded-2xl">
+                    <i class="fa-solid fa-magnifying-glass text-[#E0C097] mr-3"></i>
+                    <input v-model="searchQuery" type="text" placeholder="Qidiruv..." class="bg-transparent border-none outline-none text-sm w-full">
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-y-auto no-scrollbar px-8 pb-52">
+                
+                <div v-if="ui.tab === 'home' && !searchQuery">
+                    <section class="mb-12 pt-4" v-if="featured">
+                        <div @click="playTrack(featured)" class="relative w-full h-[350px] rounded-[40px] overflow-hidden group cursor-pointer shadow-2xl">
+                            <img :src="featured.cover" class="w-full h-full object-cover group-hover:scale-105 transition duration-[2s]">
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#2D1B14] p-10 flex flex-col justify-end">
+                                <span class="flag-badge w-fit mb-2">{{ featured.country }}</span>
+                                <h2 class="text-5xl font-black brand-font mb-2">{{ featured.title }}</h2>
+                                <p class="text-lg text-[#E0C097]">{{ featured.artist }}</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="mb-12">
+                        <h3 class="text-2xl font-black mb-6 brand-font text-[#E0C097]">Yaqinda qo'shilganlar</h3>
+                        <div class="flex gap-4 overflow-x-auto no-scrollbar">
+                            <div v-for="t in recentlyAdded" :key="t.id" @click="playTrack(t)" class="min-w-[160px] group cursor-pointer">
+                                <div class="relative aspect-square rounded-[30px] overflow-hidden mb-3">
+                                    <img :src="t.cover" class="w-full h-full object-cover">
+                                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition"><i class="fa-solid fa-play"></i></div>
+                                </div>
+                                <p class="font-bold text-sm truncate">{{ t.title }}</p>
+                                <p class="text-[10px] text-gray-500 uppercase">{{ t.artist }}</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="mb-12">
+                        <h3 class="text-2xl font-black mb-6 brand-font">Trend Davlatlar</h3>
+                        <div class="flex gap-6 overflow-x-auto no-scrollbar">
+                            <div v-for="c in countries" @click="ui.tab = 'countries'; selectedCountry = c.name" class="text-center cursor-pointer group">
+                                <div class="w-20 h-20 bg-[#5C3D2E] rounded-full flex items-center justify-center text-3xl mb-2 group-hover:bg-[#B85C38] transition border-2 border-[#E0C097]/20 shadow-lg">{{ c.flag }}</div>
+                                <p class="text-xs font-bold">{{ c.name }}</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div v-if="ui.tab === 'countries'" class="animate__animated animate__fadeIn">
+                    <div class="flex items-center justify-between mb-8">
+                        <h3 class="text-3xl font-black brand-font">{{ selectedCountry }}</h3>
+                        <div class="flex gap-2">
+                            <button v-for="c in countries" @click="selectedCountry = c.name" :class="selectedCountry === c.name ? 'bg-[#B85C38]' : 'bg-[#5C3D2E]'" class="w-10 h-10 rounded-xl text-lg transition">{{ c.flag }}</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div v-for="t in countryTracks" @click="playTrack(t)" class="premium-glass p-4 rounded-[30px] flex items-center gap-4 hover:bg-[#5C3D2E] transition cursor-pointer">
+                            <img :src="t.cover" class="w-16 h-16 rounded-2xl object-cover">
+                            <div class="flex-1 overflow-hidden"><h4 class="font-bold truncate">{{ t.title }}</h4><p class="text-xs text-[#E0C097]">{{ t.artist }}</p></div>
+                            <i class="fa-solid fa-play text-xs opacity-30"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="ui.tab === 'liked'" class="animate__animated animate__fadeIn">
+                    <h3 class="text-3xl font-black mb-8 brand-font">Sevimli musiqalar</h3>
+                    <div v-if="likedTracks.length === 0" class="text-center py-20 opacity-30"><i class="fa-solid fa-heart-crack text-6xl mb-4"></i><p>Hali sevimlilar yo'q</p></div>
+                    <div class="grid grid-cols-1 gap-4">
+                        <div v-for="t in likedTracks" @click="playTrack(t)" class="premium-glass p-4 rounded-[30px] flex items-center gap-4">
+                            <img :src="t.cover" class="w-14 h-14 rounded-xl object-cover">
+                            <div class="flex-1"><h4 class="font-bold">{{ t.title }}</h4><p class="text-xs text-[#B85C38]">{{ t.artist }}</p></div>
+                            <button @click.stop="toggleLike(t)" class="text-[#B85C38] text-xl"><i class="fa-solid fa-heart"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="ui.tab === 'settings'" class="animate__animated animate__fadeIn">
+                    <h3 class="text-3xl font-black mb-8 brand-font">Sozlamalar</h3>
+                    <div class="space-y-4">
+                        <div class="premium-glass p-6 rounded-[30px] flex justify-between items-center">
+                            <div><p class="font-bold">Ovoz sifati</p><p class="text-xs text-gray-500">Yuqori (Lossless)</p></div>
+                            <div class="w-12 h-6 bg-[#B85C38] rounded-full relative"><div class="absolute right-1 top-1 w-4 h-4 bg-white rounded-full"></div></div>
+                        </div>
+                        <div class="premium-glass p-6 rounded-[30px] flex justify-between items-center">
+                            <div><p class="font-bold">Bildirishnomalar</p><p class="text-xs text-gray-500">Yangi musiqalar haqida</p></div>
+                            <div class="w-12 h-6 bg-gray-700 rounded-full relative"><div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full"></div></div>
+                        </div>
+                        <div class="p-6 text-center text-xs text-gray-600">XurmoMusic v5.0.1 <br> Barcha huquqlar himoyalangan</div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+
+        <div v-if="currentTrack" @click="ui.fullPlayer = true" class="fixed bottom-28 left-6 right-6 h-20 premium-glass rounded-[30px] flex items-center px-4 z-[200] animate__animated animate__slideInUp border-[#B85C38]/20">
+            <img :src="currentTrack.cover" class="w-12 h-12 rounded-xl object-cover shadow-lg" :class="{'animate-spin-slow': isPlaying}">
+            <div class="ml-4 flex-1 overflow-hidden">
+                <h4 class="font-black text-sm truncate">{{ currentTrack.title }}</h4>
+                <p class="text-[10px] text-[#B85C38] font-bold uppercase">{{ currentTrack.artist }}</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <button @click.stop="toggleLike(currentTrack)" class="text-xl" :class="isLiked(currentTrack) ? 'text-[#B85C38]' : 'text-gray-600'">
+                    <i :class="isLiked(currentTrack) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+                </button>
+                <button @click.stop="togglePlay" class="w-12 h-12 bg-[#B85C38] text-white rounded-full flex items-center justify-center text-xl shadow-lg active:scale-90 transition">
+                    <i :class="isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play ml-1'"></i>
+                </button>
+            </div>
+            <div class="absolute bottom-0 left-6 right-6 h-1 bg-white/5 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-[#B85C38] to-[#E0C097] transition-all duration-300" :style="{width: progress + '%'}"></div>
+            </div>
+        </div>
+
+        <nav class="fixed bottom-0 left-0 right-0 h-24 premium-glass flex items-center justify-around px-8 z-[250]">
+            <div v-for="n in navItems" @click="ui.tab = n.id; searchQuery = ''" :class="ui.tab === n.id ? 'active-tab' : 'text-gray-500'" class="flex flex-col items-center gap-1 cursor-pointer transition-all">
+                <i :class="'fa-solid ' + n.icon" class="text-xl"></i>
+                <span class="text-[8px] font-black uppercase tracking-widest">{{ n.label }}</span>
+            </div>
+        </nav>
+
+        <div v-if="ui.fullPlayer" class="fixed inset-0 z-[500] bg-[#2D1B14] flex flex-col animate__animated animate__slideInUp">
+            <header class="p-10 flex justify-between items-center">
+                <button @click="ui.fullPlayer = false" class="w-12 h-12 premium-glass rounded-xl flex items-center justify-center"><i class="fa-solid fa-chevron-down"></i></button>
+                <span class="font-black brand-font text-[#E0C097]">Xurmo Master</span>
+                <button @click="toggleLike(currentTrack)" class="text-2xl" :class="isLiked(currentTrack) ? 'text-[#B85C38]' : 'text-white'"><i class="fa-solid fa-heart"></i></button>
+            </header>
+            <div class="flex-1 flex flex-col items-center justify-center px-10">
+                <img :src="currentTrack?.cover" class="w-full max-w-xs aspect-square rounded-[50px] shadow-2xl mb-12 object-cover">
+                <div class="w-full max-w-xs mb-10"><h2 class="text-4xl font-black brand-font">{{ currentTrack?.title }}</h2><p class="text-xl text-[#B85C38]">{{ currentTrack?.artist }}</p></div>
+                <div class="w-full max-w-xs">
+                    <input type="range" v-model="progress" @input="seek" class="w-full mb-4">
+                    <div class="flex justify-between text-xs font-bold text-gray-500"><span>{{ formatTime(currentTime) }}</span><span>{{ formatTime(duration) }}</span></div>
+                </div>
+                <div class="w-full max-w-xs flex justify-around items-center mt-10">
+                    <i class="fa-solid fa-backward-step text-3xl"></i>
+                    <button @click="togglePlay" class="w-24 h-24 bg-[#B85C38] rounded-full text-4xl shadow-2xl"><i :class="isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play ml-2'"></i></button>
+                    <i class="fa-solid fa-forward-step text-3xl"></i>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script type="module">
+        import { createApp, ref, reactive, onMounted, computed } from 'https://unpkg.com/vue@3/dist/vue.esm-browser.js';
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
+        import { getFirestore, collection, onSnapshot, query, orderBy } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js';
+
+        const firebaseConfig = { apiKey: "AIzaSyDzeQcPMlE9AYqk2UF7BicmPaxCP9ebsNw", authDomain: "spotif-27582.firebaseapp.com", projectId: "spotif-27582", storageBucket: "spotif-27582.firebasestorage.app", messagingSenderId: "154636122089", appId: "1:154636122089:web:4ab6a7d2ac41a7aaef7d78" };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        createApp({
+            setup() {
+                const tracks = ref([]);
+                const searchQuery = ref('');
+                const selectedCountry = ref('O‘zbekiston');
+                const likedIds = ref(JSON.parse(localStorage.getItem('xurmo_likes') || '[]'));
+                const ui = reactive({ tab: 'home', fullPlayer: false, menuOpen: false });
+                const currentTrack = ref(null);
+                const isPlaying = ref(false);
+                const progress = ref(0);
+                const currentTime = ref(0);
+                const duration = ref(0);
+                const audio = new Audio();
+
+                const menuItems = [
+                    { id: 'home', icon: 'fa-solid fa-house', label: 'Asosiy Sahifa' },
+                    { id: 'countries', icon: 'fa-solid fa-globe', label: 'Davlatlar' },
+                    { id: 'liked', icon: 'fa-solid fa-heart', label: 'Yoqqanlar' },
+                    { id: 'settings', icon: 'fa-solid fa-gear', label: 'Sozlamalar' }
+                ];
+                const navItems = [
+                    { id: 'home', icon: 'house', label: 'Asosiy' },
+                    { id: 'countries', icon: 'earth-africa', label: 'Davlatlar' },
+                    { id: 'liked', icon: 'heart', label: 'Yoqqanlar' },
+                    { id: 'settings', icon: 'sliders', label: 'Sozlamalar' }
+                ];
+                const countries = [{ name: 'O‘zbekiston', flag: '🇺🇿' }, { name: 'Turkiya', flag: '🇹🇷' }, { name: 'AQSH', flag: '🇺🇸' }, { name: 'Rossiya', flag: '🇷🇺' }, { name: 'Koreya', flag: '🇰🇷' }];
+
+                const recentlyAdded = computed(() => tracks.value.slice(0, 10));
+                const countryTracks = computed(() => tracks.value.filter(t => t.country === selectedCountry.value));
+                const likedTracks = computed(() => tracks.value.filter(t => likedIds.value.includes(t.id)));
+                const filteredTracks = computed(() => tracks.value.filter(t => t.title.toLowerCase().includes(searchQuery.value.toLowerCase())));
+                const featured = computed(() => tracks.value[0]);
+
+                const playTrack = (t) => {
+                    if (currentTrack.value?.id === t.id) togglePlay();
+                    else { currentTrack.value = t; audio.src = t.audioUrl; audio.play(); isPlaying.value = true; }
+                };
+                const togglePlay = () => { isPlaying.value ? audio.pause() : audio.play(); isPlaying.value = !isPlaying.value; };
+                const toggleLike = (t) => {
+                    const idx = likedIds.value.indexOf(t.id);
+                    idx > -1 ? likedIds.value.splice(idx, 1) : likedIds.value.push(t.id);
+                    localStorage.setItem('xurmo_likes', JSON.stringify(likedIds.value));
+                };
+                const isLiked = (t) => likedIds.value.includes(t?.id);
+                const seek = () => audio.currentTime = (progress.value / 100) * audio.duration;
+                const formatTime = (s) => `${Math.floor(s/60)}:${Math.floor(s%60).toString().padStart(2,'0')}`;
+
+                onMounted(() => {
+                    onSnapshot(query(collection(db, "tracks"), orderBy("createdAt", "desc")), (snap) => {
+                        tracks.value = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    });
+                    audio.ontimeupdate = () => { currentTime.value = audio.currentTime; duration.value = audio.duration; progress.value = (audio.currentTime/audio.duration)*100; };
+                });
+
+                return { tracks, ui, searchQuery, selectedCountry, currentTrack, isPlaying, progress, currentTime, duration, menuItems, navItems, countries, recentlyAdded, countryTracks, likedTracks, filteredTracks, featured, playTrack, togglePlay, toggleLike, isLiked, seek, formatTime }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
